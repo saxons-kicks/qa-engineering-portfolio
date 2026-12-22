@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QA Engineering Portfolio — Mateus Meneses</title>
+    <meta
+      name="description"
+      content="Evidence-driven QA engineering portfolio: Playwright E2E, offline-first PWA testing, accessibility gating and client-side artifact validation."
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f7f4;
+        --surface: #ffffff;
+        --text: #1c1c1a;
+        --muted: #5c5c57;
+        --line: #dcdcd4;
+        --accent: #7a4b16;
+        --accent-soft: #f1e5d4;
+        --ok: #1f6b3f;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.05);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #151513;
+          --surface: #1e1e1b;
+          --text: #edede8;
+          --muted: #a6a69e;
+          --line: #34342f;
+          --accent: #e0a45c;
+          --accent-soft: #2c2418;
+          --ok: #6fce9b;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+      a {
+        color: var(--accent);
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 40px 24px 72px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-weight: 650;
+        letter-spacing: 0.01em;
+      }
+      nav {
+        display: flex;
+        gap: 18px;
+        font-size: 0.95rem;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 4vw, 2.7rem);
+        line-height: 1.15;
+        margin: 48px 0 12px;
+        letter-spacing: -0.02em;
+      }
+      .lede {
+        font-size: 1.12rem;
+        color: var(--muted);
+        max-width: 64ch;
+        margin: 0 0 28px;
+      }
+      .cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 56px;
+      }
+      .button {
+        display: inline-block;
+        padding: 10px 18px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 550;
+        box-shadow: var(--shadow);
+      }
+      .button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        .button.primary {
+          color: #1a1409;
+        }
+      }
+      section {
+        margin-bottom: 52px;
+      }
+      h2 {
+        font-size: 1.35rem;
+        margin: 0 0 16px;
+        letter-spacing: -0.01em;
+      }
+      h2 .tag {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-left: 10px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin: 24px 0;
+      }
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px;
+        box-shadow: var(--shadow);
+      }
+      .stat strong {
+        display: block;
+        font-size: 1.6rem;
+        letter-spacing: -0.02em;
+      }
+      .stat span {
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+      .card + .card {
+        margin-top: 14px;
+      }
+      .card h3 {
+        margin: 0 0 6px;
+        font-size: 1.05rem;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+      }
+      ul.checks {
+        list-style: none;
+        padding: 0;
+        margin: 18px 0 0;
+        display: grid;
+        gap: 10px;
+      }
+      ul.checks li {
+        padding-left: 26px;
+        position: relative;
+      }
+      ul.checks li::before {
+        content: '';
+        position: absolute;
+        left: 2px;
+        top: 0.45em;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--ok);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+        font-size: 0.94rem;
+      }
+      th {
+        background: var(--accent-soft);
+        font-weight: 600;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      .roadmap {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+      }
+      .roadmap .card h3 {
+        color: var(--muted);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+      }
+      .roadmap .card p {
+        color: var(--text);
+        font-weight: 550;
+        margin-top: 4px;
+      }
+      footer {
+        margin-top: 64px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">Mateus Meneses — QA Engineering Portfolio</div>
+        <nav>
+          <a href="https://github.com/saxons-kicks/qa-engineering-portfolio">Repository</a>
+          <a href="./reports/case-01/">Case 01 report</a>
+          <a href="https://github.com/saxons-kicks/kerygma">Kerygma</a>
+        </nav>
+      </header>
+
+      <main>
+        <h1>Quality engineering, backed by evidence.</h1>
+        <p class="lede">
+          A growing portfolio of independent QA cases built against real software. Every claim here traces
+          back to a runnable test, a CI gate, or a defect with a reproducible failure. Case 01 automates
+          Kerygma, a local-first sermon PWA, end to end.
+        </p>
+        <div class="cta">
+          <a class="button primary" href="./reports/case-01/">Open the latest Playwright report</a>
+          <a class="button" href="https://github.com/saxons-kicks/qa-engineering-portfolio"
+            >Browse the source</a
+          >
+        </div>
+
+        <section>
+          <h2>Case 01 — Kerygma PWA <span class="tag">Playwright + TypeScript</span></h2>
+          <div class="stats">
+            <div class="stat"><strong>34</strong><span>E2E tests across 6 specs</span></div>
+            <div class="stat">
+              <strong>3</strong><span>device profiles: desktop Chromium, Pixel 7, iPhone 14</span>
+            </div>
+            <div class="stat"><strong>0</strong><span>waitForTimeout calls, enforced in CI</span></div>
+            <div class="stat">
+              <strong>3</strong><span>defects found in the product, 7 a11y violations fixed</span>
+            </div>
+          </div>
+          <ul class="checks">
+            <li>
+              Runs against the production build so the real Workbox service worker and precache manifest are
+              exercised.
+            </li>
+            <li>
+              True offline test: setOffline, reload, IndexedDB assertions, then recovery when the network
+              returns.
+            </li>
+            <li>
+              Accessibility gate with axe-core (WCAG 2.1 A/AA, serious and critical) in light and dark themes.
+            </li>
+            <li>
+              Binary artifact validation: PPTX unzipped and inspected, PDF signature, offline HTML shortcuts,
+              ZIP backup round-trip.
+            </li>
+            <li>
+              Business rules: repeat-preaching warning, unseen-only filter, batch import version grouping.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What the automation found</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Finding</th>
+                <th>Impact</th>
+                <th>Resolution</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>10 MB slide image converted to base64 on the main thread during PPTX import</td>
+                <td>UI frozen, users likely to abandon the import</td>
+                <td>Async FileReader path in the app; import now about 2.4 s in the suite</td>
+              </tr>
+              <tr>
+                <td>
+                  Seven serious WCAG violations: unlabeled selects, low-contrast text, icon-only buttons
+                </td>
+                <td>Screen-reader and keyboard users blocked from core tasks</td>
+                <td>Fixed in the app; axe now fails the build on regressions</td>
+              </tr>
+              <tr>
+                <td>Verse lookup silently ignored while the 4 MB Bible dataset loaded</td>
+                <td>Dead click with no feedback on a fresh session</td>
+                <td>Reproduced deterministically; UI loading state proposed</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>Engineering standards</h2>
+          <div class="card">
+            <h3>Deterministic by default</h3>
+            <p>
+              Seeded IndexedDB through addInitScript, pinned locale and timezone, generated fixtures instead
+              of committed binaries, and no fixed sleeps anywhere. Flaky is treated as a defect in the suite.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Layered, honest coverage</h3>
+            <p>
+              Vitest for pure helpers, Playwright for browser behavior, and a CI workflow that runs lint,
+              typecheck, unit tests and the full device matrix before publishing the HTML report here.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Documented decisions</h3>
+            <p>
+              ADRs record why the suite tests the production build, why the workspace is split per case, and
+              how future mobile and performance cases will be approached.
+            </p>
+          </div>
+        </section>
+
+        <section>
+          <h2>Roadmap</h2>
+          <div class="roadmap">
+            <div class="card">
+              <h3>Case 01</h3>
+              <p>Web E2E, offline PWA, accessibility — shipped</p>
+            </div>
+            <div class="card">
+              <h3>Case 02</h3>
+              <p>API and contract testing</p>
+            </div>
+            <div class="card">
+              <h3>Case 03</h3>
+              <p>Mobile automation: Maestro plus Appium</p>
+            </div>
+            <div class="card">
+              <h3>Case 04</h3>
+              <p>Load and reliability with k6</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        Built and maintained by Mateus Meneses. Test code under the MIT License; third-party attributions in
+        NOTICE. Reports are produced by the CI workflow on every push to main.
+      </footer>
+    </div>
+  </body>
+</html>

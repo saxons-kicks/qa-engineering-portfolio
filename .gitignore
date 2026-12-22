@@ -1,0 +1,35 @@
+
+
+# Forge Workbench private local context (appended)
+.forge-workbench/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Playwright
+playwright-report/
+blob-report/
+test-results/
+.playwright/
+
+# Local app checkout / CI workspace
+.workbench/
+apps/
+
+# Environment and local tooling
+.env
+.env.*
+!.env.example
+.openclaude/
+.agents/
+.claude/
+.vscode/
+.idea/
+
+# OS / logs
+.DS_Store
+Thumbs.db
+*.log

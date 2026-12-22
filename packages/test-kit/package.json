@@ -1,0 +1,26 @@
+{
+  "name": "@qa-portfolio/test-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared Playwright fixtures and binary-artifact helpers for the QA portfolio cases.",
+  "license": "MIT",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.11.1",
+    "@playwright/test": "^1.66.1",
+    "axe-core": "^4.11.0",
+    "jszip": "^3.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.3"
+  }
+}

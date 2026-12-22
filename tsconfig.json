@@ -1,0 +1,7 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/test-kit" },
+    { "path": "./cases/01-kerygma-pwa-e2e" }
+  ]
+}

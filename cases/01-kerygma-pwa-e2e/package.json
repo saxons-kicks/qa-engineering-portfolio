@@ -1,0 +1,27 @@
+{
+  "name": "@qa-portfolio/case-01-kerygma",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Case 01 — Kerygma offline-first PWA: Playwright E2E, accessibility, binary artifacts and real offline behavior.",
+  "license": "MIT",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@qa-portfolio/test-kit": "*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.10.0",
+    "@types/pngjs": "^6.0.5",
+    "jszip": "^3.10.1",
+    "pngjs": "^7.0.0",
+    "pptxgenjs": "^3.12.0",
+    "typescript": "^5.8.3"
+  }
+}

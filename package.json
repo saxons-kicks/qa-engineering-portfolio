@@ -1,0 +1,59 @@
+{
+  "name": "qa-engineering-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "QA Engineering Portfolio Hub — Playwright, offline-first PWA, accessibility, API, performance, mobile and AI quality.",
+  "license": "MIT",
+  "author": "Mateus Meneses",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saxons-kicks/qa-engineering-portfolio.git"
+  },
+  "homepage": "https://saxons-kicks.github.io/qa-engineering-portfolio/",
+  "bugs": {
+    "url": "https://github.com/saxons-kicks/qa-engineering-portfolio/issues"
+  },
+  "keywords": [
+    "qa",
+    "playwright",
+    "end-to-end-testing",
+    "accessibility",
+    "axe-core",
+    "pwa",
+    "service-worker",
+    "offline-first",
+    "test-automation"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "cases/*"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -b --pretty false",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "vitest run",
+    "test:e2e": "npm run test:e2e -w @qa-portfolio/case-01-kerygma",
+    "test:e2e:ui": "npm run test:e2e:ui -w @qa-portfolio/case-01-kerygma",
+    "case01:build-app": "node scripts/build-kerygma.mjs",
+    "case01:prepare": "npm run case01:build-app && npm run test:e2e",
+    "verify:no-waitfor": "node scripts/verify-no-wait-for-timeout.mjs",
+    "verify": "npm run lint && npm run typecheck && npm run test:unit && npm run verify:no-waitfor"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^3.2.4"
+  }
+}

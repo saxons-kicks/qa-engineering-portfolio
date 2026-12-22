@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+  KERYGMA_REPO: saxons-kicks/kerygma
+  KERYGMA_APP_DIR: ${{ github.workspace }}/kerygma-app
+  KERYGMA_PORT: '4173'
+
+jobs:
+  static:
+    name: Lint, types and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout portfolio
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify (lint, typecheck, unit tests, no waitForTimeout)
+        run: npm run verify
+
+  e2e:
+    name: Kerygma PWA end-to-end matrix
+    runs-on: ubuntu-latest
+    needs: static
+    timeout-minutes: 45
+    steps:
+      - name: Checkout portfolio
+        uses: actions/checkout@v4
+
+      # The system under test lives in its own repository. It must be public,
+      # or this checkout needs a PAT with access to it.
+      - name: Checkout Kerygma (system under test)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.KERYGMA_REPO }}
+          path: kerygma-app
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            kerygma-app/package-lock.json
+
+      - name: Install portfolio dependencies
+        run: npm ci
+
+      - name: Install Kerygma dependencies
+        run: npm ci
+        working-directory: kerygma-app
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Run Playwright suite against the production build
+        run: npm run test:e2e
+
+      - name: Upload Playwright HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: cases/01-kerygma-pwa-e2e/playwright-report
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload machine-readable results and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: cases/01-kerygma-pwa-e2e/test-results
+          if-no-files-found: ignore
+          retention-days: 30
+
+  pages:
+    name: Publish report to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: e2e
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout portfolio
+        uses: actions/checkout@v4
+
+      - name: Download Playwright report
+        uses: actions/download-artifact@v4
+        with:
+          name: playwright-report
+          path: report
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site/reports/case-01
+          cp site/index.html _site/index.html
+          cp -r report/. _site/reports/case-01/
+          touch _site/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

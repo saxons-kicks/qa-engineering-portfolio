@@ -1,0 +1,32 @@
+QA Engineering Portfolio
+Copyright (c) 2026 Mateus Meneses
+Licensed under the MIT License (see LICENSE).
+
+This repository contains its own test code and documentation. It builds on
+and tests third-party software; the attributions below are informative and do
+not change the license of this repository.
+
+System under test
+-----------------
+Kerygma — https://github.com/saxons-kicks/kerygma
+A local-first sermon preparation PWA (React, TypeScript, Vite, Dexie).
+Distributed under the MIT License. The application is checked out separately
+and is not vendored into this repository.
+
+Data and runtime dependencies used by Case 01
+---------------------------------------------
+- Bíblia Livre (BLIVRE), Sociedade Bíblica Livre do Brasil — CC BY 3.0 Brasil.
+  The offline Bible dataset is served by the Kerygma application; tests read
+  verse content from the running build. https://github.com/sblucas/biblialivre
+- Playwright — Apache License 2.0. https://github.com/microsoft/playwright
+- @axe-core/playwright and axe-core — Mozilla Public License 2.0.
+  https://github.com/dequelabs/axe-core-npm
+- JSZip — MIT License (dual-licensed GPL-3.0). https://github.com/Stuk/jszip
+- pngjs — MIT License. https://github.com/pngjs/pngjs
+- PptxGenJS — MIT License. https://github.com/gitbrent/PptxGenJS
+- Dexie — Apache License 2.0. https://github.com/dexie/Dexie.js
+- Vitest — MIT License. https://github.com/vitest-dev/vitest
+
+Test fixtures in this repository (seeded sermons, generated PPTX/PNG files)
+are original synthetic data created for this project. They contain no real
+personal information and no content copied from the application's users.
