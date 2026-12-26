@@ -1,187 +1,272 @@
-# QA Engineering Portfolio
+<div align="center">
 
-[Portuguese version](README.pt-BR.md)
+<img src="docs/assets/banner.svg" alt="QA Engineering Portfolio — evidence over claims. Playwright, Maestro and Appium across two real products." width="100%">
+
+**Independent QA cases against real software. Every claim traces back to a runnable test.**
 
 [![CI](https://github.com/saxons-kicks/qa-engineering-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/saxons-kicks/qa-engineering-portfolio/actions/workflows/ci.yml)
-[![Playwright](https://img.shields.io/badge/Playwright-1.66-2EAD33)](https://playwright.dev)
-[![Node](https://img.shields.io/badge/Node-22-339933)](https://nodejs.org)
-[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+[![Playwright report](https://img.shields.io/badge/latest%20report-Case%2001-2EAD33)](https://saxons-kicks.github.io/qa-engineering-portfolio/reports/case-01/)
+[![Tests](https://img.shields.io/badge/web%20tests-63%20passing-2EAD33)](#at-a-glance)
+[![Maestro](https://img.shields.io/badge/Maestro-7%20journeys-6C4CF1)](https://maestro.dev)
+[![Appium](https://img.shields.io/badge/Appium-2%20native%20proofs-EE376D)](https://appium.io)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)](https://www.typescriptlang.org)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Evidence-driven QA portfolio. Each case targets a real product, automates the
-risky paths end to end, and documents what the automation actually found — not
-just the happy path.
+[Landing page](https://saxons-kicks.github.io/qa-engineering-portfolio/) ·
+[Case 01 report](docs/CASE_01_KERYGMA.md) ·
+[Case 03 report](docs/CASE_03_HORTIFRUTI.md) ·
+[Test strategy](docs/TEST_STRATEGY.md) ·
+[Bug log](docs/BUG_HUNTING_LOG.md) ·
+[Português](README.pt-BR.md)
 
-**[Latest Playwright report](https://saxons-kicks.github.io/qa-engineering-portfolio/reports/case-01/)**
+</div>
 
-## Cases
+---
 
-| #   | Case                                                   | What it proves                                                                                                                                                                                         | Status  |
-| --- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| 01  | [Kerygma — offline-first PWA](docs/CASE_01_KERYGMA.md) | Playwright + TypeScript, POM, deterministic IndexedDB seeding, service-worker offline mode, axe accessibility gate, binary artifact validation (PPTX/PDF/ZIP), mobile emulation on Chromium and WebKit | Shipped |
-| 02  | REST API + contract testing                            | Schema contracts, negative paths, auth boundaries, provider/consumer checks                                                                                                                            | Planned |
-| 03  | [Hortifruti — mobile cash register](docs/CASE_03_HORTIFRUTI.md) | Maestro YAML journeys on the real Capacitor shell plus Appium native proofs: WebView/native contexts, measured system-bar layout, scroll lock, receipt PDF artifact; axe gate at the phone viewport | Shipped |
-| 04  | Performance and reliability                            | k6 load profile, SLO thresholds, CI trend reporting                                                                                                                                                    | Planned |
-| 05  | AI/LLM feature evaluation                              | Deterministic eval harness, rubric scoring, regression budgets                                                                                                                                         | Planned |
+## Why this repository exists
 
-## Case 01 at a glance
+Most test repositories show that tests exist. This one shows **what the tests
+caught**.
 
-- 6 spec files, **34 passing tests** across desktop Chromium, Pixel 7 and
-  iPhone 14 profiles (18 desktop + 8 mobile per device).
-- Covers the full import → edit → export → backup → restore loop, including
-  an 8–10 MB image inside a PPTX and a full IndexedDB wipe/recovery.
-- Runs against the **production build with the service worker enabled**, so
-  offline behavior is exercised for real instead of being mocked.
-- Accessibility is a gate, not an afterthought: `@axe-core/playwright` blocks
-  the suite on serious/critical WCAG 2.1 A/AA violations.
-- No `waitForTimeout` anywhere — a repository check enforces web-first
-  assertions (`npm run verify:no-waitfor`).
+Each case takes a real product, models the risks that would actually hurt its
+users, automates them at the cheapest layer that can see the failure, and
+records the defects with root cause and regression coverage. No mocked
+screenshots, no invented device runs, no "100% coverage" theatre — just
+evidence you can reproduce with two commands.
 
-### What the automation found
+Two cases are shipped:
 
-The full write-up is in [docs/BUG_HUNTING_LOG.md](docs/BUG_HUNTING_LOG.md).
+| Case | Product | The risk question it answers |
+| --- | --- | --- |
+| **01 — Kerygma** | A public, offline-first sermon PWA | *Does the app survive no network, real files, and keyboard-only users?* |
+| **03 — Hortifruti** | A private Capacitor cash register for a market stall | *Can a wrong price, a hidden product or a lost sale reach a customer?* |
 
-| Finding                                                                                                                      | Impact                                           | Resolution                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| Synchronous base64 conversion froze the UI when importing an 8–10 MB PPTX image                                              | Import timed out (>30 s); app appeared hung      | Replaced with async `Blob` + `FileReader` conversion — same import completes in ~2.4 s   |
-| 7 serious accessibility violations (unlabeled selects, low-contrast text, icon-only delete buttons without accessible names) | Screen-reader and keyboard users blocked         | Fixed in the app; axe suite now runs on every build                                      |
-| Verse lookup silently no-ops while the 4 MB BLIVRE dataset is still loading                                                  | User clicks "Buscar Bíblia" and gets no feedback | Reproduced deterministically in the suite; retry policy documented, product fix proposed |
-| Import of a single sermon opens the editor instead of returning to the library                                               | Our first assertions were wrong, not the app     | Test intent corrected to assert editor state, then library persistence                   |
+## At a glance
 
-## Case 03 at a glance
+| Metric | Value |
+| --- | --- |
+| Web test executions | **63** — Case 01: 34 (18 desktop + 8 per mobile profile) · Case 03: 29 |
+| Device journeys | **7** Maestro flows on a real Android shell (API 37) |
+| Native proofs | **2** Appium specs: contexts, measured layout, scroll lock, PDF artifact |
+| Unit tests | **8** on the shared `test-kit` helpers |
+| Defects logged | **9** (3 KER + 6 HOR) with root cause, fix and regression test, plus 2 test-design lessons |
+| Fixed sleeps | **0** — enforced by a scan that fails the build |
+| Assertions of layout | Measured, not assumed: `y=63`, 411×866 CSS px, insets `0px` |
 
-- 7 spec files, **29 passing tests** at a 360×800 phone viewport against the
-  production build of a Capacitor + React cash register.
-- 7 Maestro flows on an Android emulator (API 37): smoke, catalog, weighing,
-  direct value + off-catalog item, cash/Pix checkout, guardrails, trial license.
-- 2 Appium proofs that the browser cannot give: `NATIVE_APP` ↔ `WEBVIEW_*`
-  context switching, native WebView bounds vs `wm size` (the shell is inset by
-  the 24 dp system bars, `env(safe-area-inset-*)` is 0), a programmatic
-  `scrollBy` that cannot move the page under the checkout sheet, and the receipt
-  PDF pulled from the app cache (`%PDF-`, 5552 bytes).
-- Money is asserted end to end: 0,500 kg × R$ 10,00 = R$ 5,00; direct R$ 10,00
-  + R$ 5,00 avulso = R$ 15,00; R$ 20,00 cash → R$ 15,00 change.
-- Device flows start from `clearState`, seed the fictional product they need,
-  and use `scrollUntilVisible` + the TAB focus order instead of coordinates and
-  sleeps.
+## Read this in 5 minutes
 
-### What Case 03 found
+1. **See a failure caught.** [`docs/BUG_HUNTING_LOG.md`](docs/BUG_HUNTING_LOG.md)
+   — ten findings, each with the failing scenario and the test that now guards it.
+2. **See the method.** [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md) — risk
+   model, layer selection, determinism rules and the gates CI enforces.
+3. **See the code.** Case 01 lives in
+   [`cases/01-kerygma-pwa-e2e/`](cases/01-kerygma-pwa-e2e/), Case 03 in
+   [`cases/03-hortifruti-mobile/`](cases/03-hortifruti-mobile/). Both are small,
+   typed and readable without a guide.
 
-| Finding                                                                 | Impact                                          | Resolution                                                         |
-| ----------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------ |
-| New-product form had no programmatic field names (placeholders only)    | Screen-reader users could not tell the 5 fields | `label`/`htmlFor` pairs + label-based locators; new a11y scan guard |
-| Shell styles `env(safe-area-inset-*)` but is not edge-to-edge on API 37 | Insets silently 0; latent on true edge-to-edge  | Appium asserts measured WebView bounds, not a full-bleed claim      |
-| 4 contrast/label defects in the register and day summary                | Register unusable for low-vision users          | Fixed in the app; axe gate on every build                          |
-
-## Skill matrix
-
-Mapped from the requirements seen in 2026 QA/SDET job posts
-(details and caveats in [docs/TEST_STRATEGY.md](docs/TEST_STRATEGY.md)).
-
-| Skill                           | Portfolio evidence                                                                            |
-| ------------------------------- | --------------------------------------------------------------------------------------------- |
-| Playwright + TypeScript         | Case 01: page objects, custom fixtures, parallel matrix, traces/screenshots/videos on failure |
-| Accessibility testing           | Case 01 + Case 03: axe gates, fixes shipped to the product (contrast, labels, names)          |
-| Offline/PWA testing             | Case 01: real service worker, zero-network reload and search                                  |
-| API/contract testing            | Case 02 (planned)                                                                             |
-| CI/CD quality gates             | GitHub Actions: lint, typecheck, unit, E2E, Pages publication of the HTML report              |
-| Binary/document validation      | Case 01: ZIP parsing of PPTX, PDF signature checks, speaker notes and embedded PNG inspection |
-| Performance testing             | Case 04 (planned, k6)                                                                         |
-| Mobile automation               | Case 03: Maestro YAML journeys + Appium (UiAutomator2) native proofs on a Capacitor APK       |
-| AI-assisted testing / LLM evals | Case 05 (planned)                                                                             |
-| Bug reporting and triage        | `docs/BUG_HUNTING_LOG.md`, reproducible scenarios and before/after evidence                   |
-
-## Repository layout
-
-```
-cases/01-kerygma-pwa-e2e/   Playwright suite for the Kerygma PWA
-  src/pages/                Page objects
-  src/fixtures/             Deterministic fixtures (IndexedDB seeding)
-  src/support/              Binary inspectors and PPTX builders
-  tests/                    Six spec files, tagged @core/@offline/@a11y/@artifacts
-cases/03-hortifruti-mobile/ Playwright (phone viewport) + Maestro + Appium for the cash register
-  src/                      Page object and seeded local-store fixtures
-  tests/                    Seven spec files (money, catalog, checkout, a11y, license)
-  maestro/                  Seven YAML journeys and shared subflows
-  appium/                   Native proofs runner and specs
-packages/test-kit/          Shared, unit-tested helpers (PNG generator, etc.)
-docs/                       Strategy, case reports, bug log, ADRs
-site/                       Landing page published to GitHub Pages
-```
-
-## Running locally
-
-Requirements: Node 22+, npm 10+.
+## Quickstart
 
 ```bash
 git clone https://github.com/saxons-kicks/qa-engineering-portfolio.git
 cd qa-engineering-portfolio
-
-# The app under test lives in its own repository.
-git clone https://github.com/saxons-kicks/kerygma.git ../kerygma
-
-npm install
-npm run verify        # lint + typecheck + unit tests + anti-flake guard
-npm run test:e2e      # builds the app, then runs the full 3-project matrix
+npm ci
+npm run verify        # lint + types + unit tests + no-sleep scan + flow syntax
 ```
 
-If the app is checked out somewhere else, point the suite at it:
+`verify` needs nothing but Node 22. The browser suites need the product under
+test (Case 01 is public; Case 03 is private):
 
 ```bash
-KERYGMA_APP_DIR=/absolute/path/to/kerygma npm run test:e2e
+git clone https://github.com/saxons-kicks/kerygma ../kerygma
+KERYGMA_APP_DIR=../kerygma npm run test:e2e        # 34 tests, 3 browser profiles
 ```
 
-Reports land in `cases/01-kerygma-pwa-e2e/playwright-report/`.
-Set `KERYGMA_PORT` when the default port is busy.
-
-### Case 03 — cash register
-
-The web layer runs the same way (the app source is private, so it needs a local
-checkout of the app):
+The **device layers** need an emulator with the debug APK installed; they are
+deliberately local-only:
 
 ```bash
-CAIXA_APP_DIR=/absolute/path/to/hortifruti-caixa npm run test:web:case03
+npm run test:device:case03    # 7 Maestro journeys
+npm run test:appium:case03    # 2 Appium proofs
 ```
 
-The device layers need an emulator with the debug APK installed:
+Both exit with code `2` — never a false green — when the emulator, APK or
+Appium is missing.
 
-```bash
-npm run test:device:case03   # Maestro: 7 journeys
-npm run test:appium:case03   # Appium: 2 native proofs
+## Cases
+
+### Case 01 — Kerygma: offline-first PWA
+
+A sermon editor and presentation app that must work in a church basement with
+no signal. The suite drives the **production build** and a real service worker,
+not a dev server with offline faked in a test double.
+
+| Layer | What it proves |
+| --- | --- |
+| IndexedDB seeding | Deterministic fixtures; a real reload survives with data intact |
+| Service worker | Offline route replay; assets cached before the network disappears |
+| Canvas / PPTX / PDF | Exports are parsed in Node — ZIP structure, PDF header, 1080p PNGs, speaker notes, backup round-trip — not just "a file downloaded" |
+| Accessibility | axe WCAG 2.1 A/AA gate; keyboard-only editing path |
+| Mobile | Pixel 7 and iPhone 14 emulation with touch and phone viewport |
+
+**Found:** a UI-blocking PPTX import, seven serious a11y violations, and a
+silently ignored verse lookup — plus two false positives caught before they
+became bad tests. Full report:
+[`docs/CASE_01_KERYGMA.md`](docs/CASE_01_KERYGMA.md).
+
+### Case 03 — Hortifruti: mobile cash register
+
+A market-stall register running in a Capacitor shell on a cheap Android phone:
+weighed produce, direct-value keypad, off-catalog items, cash/Pix checkout, a
+receipt PDF and a device-bound trial license. The private app is tested
+three ways:
+
+```mermaid
+flowchart LR
+    app["Hortifruti APK<br/>Capacitor + React"]
+    web["Playwright<br/>360×800 · seeded store"]
+    mae["Maestro<br/>7 user journeys"]
+    apm["Appium<br/>native proofs"]
+
+    web -->|"production bundle"| app
+    mae -->|"real shell, clearState"| app
+    apm -->|"NATIVE_APP ↔ WEBVIEW"| app
 ```
 
-Both exit with code 2 (never a false green) when the emulator, APK or Appium is
-missing. Details and recorded evidence: [Case 03 report](docs/CASE_03_HORTIFRUTI.md).
+The device layer produced measurements, not opinions: the WebView starts at
+`y=63` and ends 63 px above the bottom (24 dp system bars), while
+`env(safe-area-inset-*)` evaluates to `0px` — so the proof asserts those
+invariants instead of claiming edge-to-edge. The receipt PDF is pulled from the
+app cache via `adb run-as` and validated as a real `%PDF-` file (5552 bytes).
+The checkout sheet's scroll lock is proved by a programmatic `scrollBy` that
+leaves `scrollY` at `0`.
+
+**Found:** four contrast/label defects in the register, a new-product form with
+no programmatic field names, and a shell that styles insets it never receives.
+Details: [`docs/CASE_03_HORTIFRUTI.md`](docs/CASE_03_HORTIFRUTI.md).
+
+## How the repository is organized
+
+```text
+qa-engineering-portfolio/
+├── cases/
+│   ├── 01-kerygma-pwa-e2e/     Playwright + TypeScript, 6 specs, 3 projects
+│   │   ├── src/pages/          Page objects
+│   │   ├── src/fixtures/       IndexedDB seeding, deterministic data
+│   │   └── src/support/        Binary inspectors (PPTX/PDF/ZIP)
+│   └── 03-hortifruti-mobile/   One product, three layers
+│       ├── tests/              Playwright web layer (360×800)
+│       ├── maestro/            7 YAML journeys + shared subflows
+│       └── appium/             Native proofs and the runner
+├── packages/test-kit/          Shared, unit-tested helpers
+├── scripts/                    Build, serve, device-runner and guardrail scripts
+├── docs/                       Strategy, case reports, bug log, ADRs
+├── site/                       Static landing page (GitHub Pages)
+└── .github/workflows/ci.yml    The pipeline described below
+```
+
+## Quality gates
+
+Everything below runs locally with one command and again in CI.
+
+| Command | Guarantees |
+| --- | --- |
+| `npm run lint` | ESLint on every source, script and test file |
+| `npm run typecheck` | Project references, `strict` TypeScript |
+| `npm run test:unit` | 8 tests on the shared helpers (PNG/PPTX/PDF parsing) |
+| `npm run verify:no-waitfor` | Fails the build on `waitForTimeout`/sleep-based waits |
+| `npm run verify:case03` | Parses all 7 Maestro flows; rejects coordinates and unknown commands |
+| `npm run verify` | All of the above — the gate you run before a PR |
+| `npm run test:e2e` | Case 01: 34 executions across desktop and two mobile profiles |
+| `npm run test:web:case03` | Case 03: 29 tests at 360×800 |
+| `npm run test:device:case03` | Case 03: 7 Maestro journeys (emulator + APK) |
+| `npm run test:appium:case03` | Case 03: 2 native proofs (emulator + installed APK) |
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push and pull request:
+```mermaid
+flowchart LR
+    push["push / PR"] --> static["static<br/>lint · types · 8 unit tests<br/>no-sleep scan · flow syntax"]
+    static --> e2e["e2e<br/>checks out Kerygma,<br/>runs 34 tests"]
+    static --> c3{"CAIXA_REPO<br/>configured?"}
+    c3 -->|yes| c3w["case03-web<br/>checks out the app,<br/>runs 29 tests"]
+    c3 -->|no| skip["skipped<br/>forks stay green"]
+    e2e --> pages["pages (main only)<br/>report + landing page"]
+    c3w --> pages
+```
 
-1. static analysis and unit tests (`npm run verify`);
-2. the full Kerygma Playwright matrix against the app's production build;
-3. the Case 03 web suite when the `CAIXA_REPO` repository variable is set
-   (the job skips cleanly otherwise, so forks stay green);
-4. upload of the HTML reports, JSON summaries, JUnit XML, traces and videos;
-5. on `main`, publication of the reports to GitHub Pages.
+CI runs the fast gates and the browser suites on every push. It does **not**
+pretend to run the device layers: Maestro and Appium need a booted emulator and
+a signed-in APK, so their evidence is recorded in this repository and
+reproducible with the commands above. From `main`, CI publishes the landing
+page and the Case 01 report, plus the Case 03 report whenever `CAIXA_REPO` is
+configured.
 
-The Maestro and Appium layers are local-only: they need a booted emulator and
-the debug APK, so CI does not pretend to run them.
+## Engineering rules this repo enforces
 
-## Documentation
+| Rule | Enforced by |
+| --- | --- |
+| Test the production build, never the dev server | Case configs; ADR 0002 |
+| Seed state deterministically; no shared fixtures | Fixture modules, `clearState` per flow |
+| No fixed sleeps — wait on the condition | `verify:no-waitfor` |
+| Accessibility is a gate, not a checklist | axe scan in both cases; fails on serious/critical |
+| Every logged defect gets a regression test | Bug log entries link the guarding spec |
+| Device claims are measured | Appium asserts bounds/insets/bytes |
+| Honest labels over impressive ones | README, reports and ADRs state what does not run |
 
-- [Test strategy](docs/TEST_STRATEGY.md)
-- [Case 01 report](docs/CASE_01_KERYGMA.md)
-- [Case 03 report](docs/CASE_03_HORTIFRUTI.md)
-- [Bug hunting log](docs/BUG_HUNTING_LOG.md)
-- Architecture decisions: [workspaces/test-kit](docs/adr/0001-npm-workspaces-and-test-kit.md),
-  [production-build testing](docs/adr/0002-playwright-production-build.md),
-  [Maestro vs Appium](docs/adr/0003-mobile-automation-maestro-vs-appium.md),
-  [k6 vs JMeter](docs/adr/0004-performance-k6-vs-jmeter.md)
+## Documentation map
 
-## About
+| Document | What is in it |
+| --- | --- |
+| [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md) | Risk model, pyramid, determinism rules, CI gates, case roadmap |
+| [`docs/CASE_01_KERYGMA.md`](docs/CASE_01_KERYGMA.md) | Case 01 report: scope, layers, evidence, limits |
+| [`docs/CASE_03_HORTIFRUTI.md`](docs/CASE_03_HORTIFRUTI.md) | Case 03 report: three layers, measured device evidence |
+| [`docs/BUG_HUNTING_LOG.md`](docs/BUG_HUNTING_LOG.md) | Every defect: symptom, root cause, fix, guard |
+| [`docs/adr/`](docs/adr/) | Four decisions, with the alternatives that lost |
 
-Mateus Meneses — QA Engineer.
-[GitHub](https://github.com/saxons-kicks) ·
-[LinkedIn](https://www.linkedin.com/in/mateus-meneses-236355231/)
+## Decisions (ADRs)
 
-Licensed under the [MIT License](LICENSE). Kerygma and its Bible dataset have
-their own notices — see [NOTICE](NOTICE).
+| ADR | Decision |
+| --- | --- |
+| [0001](docs/adr/0001-npm-workspaces-and-test-kit.md) | npm workspaces with a unit-tested `test-kit` instead of duplicated helpers |
+| [0002](docs/adr/0002-playwright-production-build.md) | Test the production build and real service worker, not a dev server |
+| [0003](docs/adr/0003-mobile-automation-maestro-vs-appium.md) | Maestro for journeys, Appium for native invariants |
+| [0004](docs/adr/0004-performance-k6-vs-jmeter.md) | k6 over JMeter for the planned performance case |
+
+## Tech stack
+
+| Tool | Role |
+| --- | --- |
+| [Playwright](https://playwright.dev) 1.66 | Browser E2E, API-level checks, axe integration |
+| [TypeScript](https://www.typescriptlang.org) | Strict types across page objects, fixtures and helpers |
+| [Vitest](https://vitest.dev) | Unit tests for the shared test kit |
+| [Maestro](https://maestro.dev) | Readable YAML mobile journeys |
+| [Appium](https://appium.io) + WebdriverIO 9 | Native contexts, layout measurements, file artifacts |
+| [axe-core](https://github.com/dequelabs/axe-core) | WCAG 2.1 A/AA gate |
+| GitHub Actions + Pages | Fast gates, published reports, landing page |
+
+## Privacy and data
+
+- The Hortifruti app is private. This repository contains **only tests,
+  fixtures and tooling** — no app source, APK, keystore or license keys.
+- Every user, product and license in the suites is fictional and generated by
+  the fixtures.
+- Device artifacts (`appium/artifacts/`, reports, traces, videos) are
+  gitignored; the emulator path, APK and Appium install come from environment
+  variables.
+
+## Roadmap
+
+| Case | Focus | Why it is next |
+| --- | --- | --- |
+| 02 | REST API + contract testing | Schema drift and auth boundaries are common production failures |
+| 04 | Performance (k6) | Same risk-first approach applied to load and latency budgets |
+| — | Cross-device mobile matrix | Extend the single-device proofs to a device profile table |
+
+Ideas and corrections are welcome — open an issue with a reproducible scenario.
+
+## License
+
+[MIT](LICENSE). The products under test keep their own licenses; see
+[NOTICE](NOTICE).
+
+<div align="center"><sub>Built by <a href="https://github.com/saxons-kicks">@saxons-kicks</a> — tests are the documentation.</sub></div>

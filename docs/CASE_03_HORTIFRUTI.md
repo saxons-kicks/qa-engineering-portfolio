@@ -87,7 +87,9 @@ npm run test:appium:case03     # Appium: 2 proofs (needs emulator + installed AP
 ```
 
 `test:device:case03` and `test:appium:case03` fail with exit code 2 (not a
-false green) when the emulator, the APK or Appium is missing.
+false green) when the emulator, the APK or Appium is missing. In CI, the web
+layer runs and its report is published under `/reports/case-03/` when the
+`CAIXA_REPO` repository variable is configured.
 
 ## Honest limits
 

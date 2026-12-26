@@ -6,12 +6,28 @@ This repository contains its own test code and documentation. It builds on
 and tests third-party software; the attributions below are informative and do
 not change the license of this repository.
 
-System under test
------------------
+System under test (Case 01)
+---------------------------
 Kerygma — https://github.com/saxons-kicks/kerygma
 A local-first sermon preparation PWA (React, TypeScript, Vite, Dexie).
 Distributed under the MIT License. The application is checked out separately
 and is not vendored into this repository.
+
+System under test (Case 03)
+---------------------------
+Hortifruti cash register — a private Capacitor + React demo application for a
+market stall. No source code, assets, APK, keystore or license keys from that
+application are distributed here; the suites run against a local checkout or
+an APK installed on an emulator.
+
+Case 03 tooling
+---------------
+- Maestro — Apache License 2.0. https://github.com/mobile-dev-inc/maestro
+- Appium — Apache License 2.0. https://github.com/appium/appium
+- Appium UiAutomator2 driver — Apache License 2.0.
+  https://github.com/appium/appium-uiautomator2-driver
+- WebdriverIO — MIT License. https://github.com/webdriverio/webdriverio
+- Chromedriver — BSD 3-Clause License. https://chromedriver.chromium.org
 
 Data and runtime dependencies used by Case 01
 ---------------------------------------------
@@ -27,6 +43,7 @@ Data and runtime dependencies used by Case 01
 - Dexie — Apache License 2.0. https://github.com/dexie/Dexie.js
 - Vitest — MIT License. https://github.com/vitest-dev/vitest
 
-Test fixtures in this repository (seeded sermons, generated PPTX/PNG files)
-are original synthetic data created for this project. They contain no real
+Test fixtures in this repository (seeded sermons, generated PPTX/PNG files,
+fictional products, prices and license keys) are original synthetic data
+created for this project. They contain no real
 personal information and no content copied from the application's users.
