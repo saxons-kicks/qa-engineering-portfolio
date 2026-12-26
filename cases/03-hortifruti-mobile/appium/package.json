@@ -1,0 +1,14 @@
+{
+  "name": "@qa-portfolio/case-03-appium",
+  "private": true,
+  "description": "Complementary Appium/WebdriverIO proofs for Case 03. Not part of the npm workspace: install locally when an emulator is available.",
+  "type": "module",
+  "scripts": {
+    "test": "node run.mjs"
+  },
+  "devDependencies": {
+    "appium": "^2.19.0",
+    "appium-uiautomator2-driver": "^3.10.0",
+    "webdriverio": "^9.0.0"
+  }
+}

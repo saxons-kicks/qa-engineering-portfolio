@@ -6,7 +6,7 @@
     <title>QA Engineering Portfolio — Mateus Meneses</title>
     <meta
       name="description"
-      content="Evidence-driven QA engineering portfolio: Playwright E2E, offline-first PWA testing, accessibility gating and client-side artifact validation."
+      content="Evidence-driven QA engineering portfolio: Playwright E2E, offline-first PWA testing, accessibility gating, binary artifact validation and mobile automation with Maestro and Appium."
     />
     <style>
       :root {
@@ -248,6 +248,9 @@
         <nav>
           <a href="https://github.com/saxons-kicks/qa-engineering-portfolio">Repository</a>
           <a href="./reports/case-01/">Case 01 report</a>
+          <a href="https://github.com/saxons-kicks/qa-engineering-portfolio/blob/main/docs/CASE_03_HORTIFRUTI.md"
+            >Case 03 report</a
+          >
           <a href="https://github.com/saxons-kicks/kerygma">Kerygma</a>
         </nav>
       </header>
@@ -257,7 +260,8 @@
         <p class="lede">
           A growing portfolio of independent QA cases built against real software. Every claim here traces
           back to a runnable test, a CI gate, or a defect with a reproducible failure. Case 01 automates
-          Kerygma, a local-first sermon PWA, end to end.
+          Kerygma, a local-first sermon PWA, end to end. Case 03 runs a Capacitor cash register on a real
+          Android shell with Maestro journeys and Appium native proofs.
         </p>
         <div class="cta">
           <a class="button primary" href="./reports/case-01/">Open the latest Playwright report</a>
@@ -301,7 +305,42 @@
         </section>
 
         <section>
-          <h2>What the automation found</h2>
+          <h2>Case 03 — Hortifruti mobile register <span class="tag">Maestro + Appium</span></h2>
+          <div class="stats">
+            <div class="stat"><strong>29</strong><span>web tests across 7 specs at 360×800</span></div>
+            <div class="stat"><strong>7</strong><span>Maestro journeys on an Android API 37 emulator</span></div>
+            <div class="stat"><strong>2</strong><span>Appium native proofs the browser cannot give</span></div>
+            <div class="stat"><strong>6</strong><span>defects found, each with regression coverage</span></div>
+          </div>
+          <ul class="checks">
+            <li>
+              Money asserted end to end: 0,500 kg × R$ 10,00 = R$ 5,00; direct R$ 10,00 + R$ 5,00 avulso =
+              R$ 15,00; R$ 20,00 cash → R$ 15,00 change; receipt PDF pulled from the app cache (%PDF-, 5552
+              bytes).
+            </li>
+            <li>
+              Context switching proved with Appium (NATIVE_APP ↔ WEBVIEW_*), plus measured WebView bounds
+              against <code>wm size</code>: the shell sits between the 24 dp system bars and
+              <code>env(safe-area-inset-*)</code> evaluates to 0 — an honest layout claim, not a full-bleed
+              one.
+            </li>
+            <li>
+              Scroll lock behind the checkout sheet proved with a programmatic <code>scrollBy</code> that
+              leaves <code>scrollY</code> at 0.
+            </li>
+            <li>
+              Maestro flows start from a clean state, seed the fictional product they need, use
+              <code>scrollUntilVisible</code> and the TAB focus order, and contain zero fixed sleeps.
+            </li>
+            <li>
+              The register cleared an axe WCAG 2.1 AA gate; the new-product form gained real
+              <code>label</code> associations and the a11y scan now opens and checks it.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What Case 01 found</h2>
           <table>
             <thead>
               <tr>
@@ -352,7 +391,7 @@
             <h3>Documented decisions</h3>
             <p>
               ADRs record why the suite tests the production build, why the workspace is split per case, and
-              how future mobile and performance cases will be approached.
+              why mobile journeys use Maestro while native invariants are proved with Appium.
             </p>
           </div>
         </section>
@@ -370,7 +409,7 @@
             </div>
             <div class="card">
               <h3>Case 03</h3>
-              <p>Mobile automation: Maestro plus Appium</p>
+              <p>Mobile automation: Maestro plus Appium — shipped</p>
             </div>
             <div class="card">
               <h3>Case 04</h3>

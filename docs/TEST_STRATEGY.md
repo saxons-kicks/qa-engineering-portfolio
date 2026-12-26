@@ -96,6 +96,57 @@ Exports are treated as data contracts:
 A red pipeline blocks the case. Flaky tests are fixed or quarantined with an
 issue and an owner — never silently retried forever.
 
+## Case 03 — Hortifruti Mobile (Capacitor Android cash register)
+
+The private product is a market-stall register: weighed produce, direct-value
+keypad, off-catalog items, change/checkout, a shareable receipt PDF and a
+device-bound trial license. The automation proves the money path first.
+
+| Risk (what actually hurts)                              | User impact                                  | Layer chosen                                                        |
+| ------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------- |
+| Wrong total on weighed or direct-value items            | Customer overcharged or shortchanged         | Web E2E with seeded local store at 360×800; Maestro weigh/add flow  |
+| Hidden product still offered at the register            | Owner cannot retire an item from sale        | Web E2E (typed filter) + Maestro catalog flow (hide, re-publish)    |
+| Change/checkout arithmetic mistake                      | Cash discrepancy at the counter              | Web E2E + Maestro cash flow using bill shortcuts, asserts R$ 15,00  |
+| Accidental destructive action (clear cart, leave form)  | Lost day of sales                            | Maestro confirmation round trip: cancel stays, confirm clears      |
+| Tampered license key accepted                           | Revenue loss / trial bypass                  | Web E2E + Maestro with a well-formed token and a bad signature      |
+| Edge-to-edge / system-bar layout breakage               | Unreachable controls or hidden price row     | Appium: native WebView bounds measured against `wm size`            |
+| Corrupt receipt PDF                                    | Customer cannot receive proof of purchase    | Appium: pull file from device cache, assert `%PDF-` and size        |
+| Background scroll bleeding under a modal                | Mistap on the checkout sheet                 | Appium: programmatic `scrollBy` under the modal, assert `scrollY`   |
+| Accessibility of the register (labels, focus, contrast) | Low-vision and keyboard users blocked        | axe gate (serious/critical, WCAG 2.1 A/AA) + visible labels added   |
+
+**Three deliberate layers, each with a different failure visibility:**
+
+1. **Playwright web layer** (7 specs / 29 tests, 360×800, seeded localStorage,
+   `pt-BR`) is the fast feedback loop and the home of money assertions and the
+   axe gate. It runs in CI without a device.
+2. **Maestro flows** (7 YAML journeys on the debug APK, `clearState: true`) run
+   the real Capacitor shell on an emulator. They are written for reviewability:
+   every flow starts from `clearState`, the ones that need catalog data create
+   their own fictional product, nothing depends on coordinates, and there are no
+   fixed sleeps.
+3. **Appium (WebdriverIO 9)** carries the proofs Maestro expresses poorly:
+   context switching (`NATIVE_APP` ↔ `WEBVIEW_*`), native WebView bounds,
+   `env(safe-area-inset-*)`, real scroll lock inside the WebView, and a PDF
+   pulled from the app's private cache through `run-as`.
+
+**Device-automation reality recorded while building this**, so the flows are
+not accidental:
+
+- The Capacitor WebView exposes text nodes to UiAutomator but **not** form-field
+  metadata: `<input>` elements appear as text-less `android.widget.EditText`
+  nodes. Maestro therefore types through the TAB focus order (7 stops before the
+  product-name field on the prices screen) or by tapping the field's visible
+  `<label>`; the app received programmatic `htmlFor`/`id` pairs and a dedicated
+  `aria-label` on the register search to make that path legitimate rather than
+  accidental.
+- Regex assertions match the **whole** accessibility node text, so assertions
+  use the node's real string or an anchored `.*…*` pattern — never a substring
+  guess.
+- Physical display is 1080×2400 at 420 dpi (411×866 CSS px, dpr 2.625); the
+  WebView is inset 63 px top and bottom by the status/navigation bars on this
+  target, which is why the Appium proof asserts measured bounds instead of a
+  full-bleed claim.
+
 ## Market mapping (method note)
 
 The skill matrix in the README is derived from a snapshot of 2026 QA/SDET job
@@ -108,7 +159,7 @@ is updated when a new case ships, because evidence beats keyword lists.
 | Case                 | Why next                                                                                          | Planned stack                                             |
 | -------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | 02 — API + contracts | API testing appears in roughly a third of postings; contract drift is a common production failure | Playwright API + JSON Schema, OpenAPI validation          |
-| 03 — Mobile          | Mobile automation is still mostly Appium in enterprises, with Maestro rising for flows            | Maestro first, Appium comparison documented in ADR        |
+| 03 — Mobile ✅       | Mobile automation is still mostly Appium in enterprises, with Maestro rising for flows            | Shipped: Maestro journeys + Appium native proofs (ADR 0003) |
 | 04 — Performance     | Load behavior is rarely covered by QA portfolios; k6 is code-first and CI-friendly                | k6 with thresholds and trend artifact                     |
 | 05 — AI/LLM evals    | Growing demand, few credible public examples                                                      | Deterministic harness, rubric scoring, regression budgets |
 

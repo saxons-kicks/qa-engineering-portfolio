@@ -1,0 +1,36 @@
+appId: br.com.whiteops.hortifruticaixa
+name: "06 — clearing a sale and leaving dirty settings both ask first"
+tags:
+  - core
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Caixa"
+
+# Start a sale with one off-catalog item.
+- tapOn: "Avulso"
+- tapOn: "^1$"
+- tapOn: "^0$"
+- tapOn: "^0$"
+- tapOn: "Somar na conta.*"
+- tapOn: ".*Cobrar.*"
+- tapOn: "Limpar"
+- assertVisible: "Limpar esta compra\\?"
+- tapOn: "Voltar"
+- assertVisible: "Total da compra"
+
+- tapOn: "Limpar"
+- assertVisible: "Limpar esta compra\\?"
+- tapOn: "Sim, limpar"
+- assertNotVisible: "Total da compra"
+
+# Dirty settings guard. The phone field is focused through its label; its
+# formatted value never surfaces as an accessibility node, so the guard itself
+# is the proof that the edit was registered.
+- tapOn: "Ajustes"
+- tapOn: "WhatsApp do dono.*"
+- inputText: "62999998888"
+- tapOn: "Preços"
+- assertVisible: "Sair sem salvar\\?"
+- tapOn: "Continuar editando"
+- assertVisible: "Salvar alterações"

@@ -1,0 +1,27 @@
+appId: br.com.whiteops.hortifruticaixa
+name: "03 — weigh 0,500 kg and read the live total"
+tags:
+  - core
+---
+- runFlow: ../subflows/prepare-demo-product.yaml
+
+- scrollUntilVisible:
+    element:
+      text: ".*Teste Kg.*"
+    direction: DOWN
+    timeout: 20000
+- tapOn: ".*Teste Kg.*"
+- assertVisible: "Peso da balança"
+- tapOn: "^5$"
+- tapOn: "^0$"
+- tapOn: "^0$"
+- tapOn: "Adicionar.*"
+
+# The cart bar collapses line detail into the running total.
+- assertVisible: ".*5,00.*"
+
+- tapOn: ".*Cobrar.*"
+- assertVisible: "Total da compra"
+- assertVisible: ".*0,500.*"
+- assertVisible: ".*5,00.*"
+- tapOn: "Fechar"

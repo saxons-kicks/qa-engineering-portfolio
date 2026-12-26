@@ -8,3 +8,10 @@ export {
 export { OfflineController } from './offline/controller';
 export { readPngSize, type PngSize } from './files/png';
 export { test, expect, type TestKitFixtures } from './fixtures/index';
+export {
+  lintMaestroDirectory,
+  lintMaestroFlow,
+  type LintDirectoryResult,
+  type LintOptions,
+  type MaestroIssue,
+} from './mobile/maestroFlows';

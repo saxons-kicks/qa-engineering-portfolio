@@ -2,6 +2,7 @@
   "files": [],
   "references": [
     { "path": "./packages/test-kit" },
-    { "path": "./cases/01-kerygma-pwa-e2e" }
+    { "path": "./cases/01-kerygma-pwa-e2e" },
+    { "path": "./cases/03-hortifruti-mobile" }
   ]
 }

@@ -97,11 +97,75 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
+  # Case 03's system under test is a private Capacitor app and is never
+  # vendored here. Set the repository variable CAIXA_REPO (and
+  # CAIXA_REPO_TOKEN when it is private) to enable this job; without it the
+  # case still runs its static gates inside `npm run verify`.
+  case03-web:
+    name: Case 03 mobile web (360x800, axe, PDF)
+    runs-on: ubuntu-latest
+    needs: static
+    if: vars.CAIXA_REPO != ''
+    timeout-minutes: 30
+    env:
+      CAIXA_APP_DIR: ${{ github.workspace }}/caixa-app
+      CAIXA_PORT: '4194'
+    steps:
+      - name: Checkout portfolio
+        uses: actions/checkout@v5
+
+      - name: Checkout cash-register app (system under test)
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ vars.CAIXA_REPO }}
+          token: ${{ secrets.CAIXA_REPO_TOKEN || github.token }}
+          path: caixa-app
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            caixa-app/package-lock.json
+
+      - name: Install portfolio dependencies
+        run: npm ci
+
+      - name: Install app dependencies
+        run: npm ci
+        working-directory: caixa-app
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Case 03 web suite
+        run: npm run test:web:case03
+
+      - name: Upload Case 03 Playwright report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: case03-playwright-report
+          path: cases/03-hortifruti-mobile/playwright-report
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload Case 03 failure evidence
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: case03-playwright-results
+          path: cases/03-hortifruti-mobile/test-results
+          if-no-files-found: ignore
+          retention-days: 30
+
   pages:
     name: Publish report to GitHub Pages
     runs-on: ubuntu-latest
-    needs: e2e
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [e2e, case03-web]
+    if: always() && needs.e2e.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       pages: write
       id-token: write
@@ -118,11 +182,22 @@ jobs:
           name: playwright-report
           path: report
 
+      - name: Download Case 03 report (when enabled)
+        if: needs.case03-web.result == 'success'
+        uses: actions/download-artifact@v5
+        with:
+          name: case03-playwright-report
+          path: report-case03
+
       - name: Assemble site
         run: |
           mkdir -p _site/reports/case-01
           cp site/index.html _site/index.html
           cp -r report/. _site/reports/case-01/
+          if [ -d report-case03 ]; then
+            mkdir -p _site/reports/case-03
+            cp -r report-case03/. _site/reports/case-03/
+          fi
           touch _site/.nojekyll
 
       - name: Configure Pages

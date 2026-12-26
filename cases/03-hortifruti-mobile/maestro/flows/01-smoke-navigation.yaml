@@ -1,0 +1,31 @@
+appId: br.com.whiteops.hortifruticaixa
+name: "01 — smoke, the four tabs render on a cold start"
+tags:
+  - core
+---
+- launchApp:
+    clearState: true
+
+# Cash register shell; the empty-cart hint proves the body rendered, because
+# placeholder text ("Buscar produto...") is not part of the Android a11y tree.
+- assertVisible: "Caixa"
+- assertVisible: "Preços"
+- assertVisible: "Dia"
+- assertVisible: "Ajustes"
+- assertVisible: ".*Toque no produto.*"
+
+# Prices
+- tapOn: "Preços"
+- assertVisible: "Preços de Hoje"
+
+# Day closings
+- tapOn: "Dia"
+- assertVisible: ".*Fechamento de Hoje.*"
+
+# Settings
+- tapOn: "Ajustes"
+- assertVisible: "Dados da Loja & Pix"
+
+# Back to the register
+- tapOn: "Caixa"
+- assertVisible: ".*Toque no produto.*"

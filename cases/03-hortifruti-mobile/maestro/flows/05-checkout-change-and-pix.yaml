@@ -1,0 +1,42 @@
+appId: br.com.whiteops.hortifruticaixa
+name: "05 — Pix guardrail, cash change and the receipt"
+tags:
+  - core
+---
+- runFlow: ../subflows/prepare-demo-product.yaml
+
+- scrollUntilVisible:
+    element:
+      text: ".*Teste Kg.*"
+    direction: DOWN
+    timeout: 20000
+- tapOn: ".*Teste Kg.*"
+- tapOn: "^5$"
+- tapOn: "^0$"
+- tapOn: "^0$"
+- tapOn: "Adicionar.*"
+- tapOn: ".*Cobrar.*"
+
+# No configured key: warn, never render a fake QR payload.
+- tapOn: "Pix"
+- assertVisible: "Chave Pix ainda não cadastrada"
+- assertVisible: "Ir para Ajustes cadastrar o Pix"
+- assertNotVisible: "00020126.*"
+
+# The shortcut really lands on the settings screen.
+- tapOn: "Ir para Ajustes cadastrar o Pix"
+- assertVisible: "Salvar alterações"
+- tapOn: "Caixa"
+
+# Cash: a R$ 20 bill for a R$ 5,00 sale → R$ 15,00 change.
+# The bill shortcuts avoid typing into the cash input, which has no node in
+# the Android accessibility tree.
+- tapOn: ".*Cobrar.*"
+- tapOn: "Dinheiro"
+- tapOn: "R\\$ 20"
+- assertVisible: "Troco para devolver"
+- assertVisible: "R\\$ 15,00"
+- tapOn: "Finalizar Venda.*"
+- assertVisible: "Notinha em PDF"
+- tapOn: ".*Nova Venda.*"
+- assertVisible: ".*Toque no produto.*"

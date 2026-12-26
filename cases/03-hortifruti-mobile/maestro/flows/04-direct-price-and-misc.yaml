@@ -1,0 +1,34 @@
+appId: br.com.whiteops.hortifruticaixa
+name: "04 — direct R$ on a weighed item plus an off-catalog item"
+tags:
+  - core
+---
+- runFlow: ../subflows/prepare-demo-product.yaml
+
+# Direct amount: R$ 10,00 on a weighed product
+- scrollUntilVisible:
+    element:
+      text: ".*Teste Kg.*"
+    direction: DOWN
+    timeout: 20000
+- tapOn: ".*Teste Kg.*"
+- tapOn: "Valor direto \\(R\\$\\)"
+- tapOn: "^1$"
+- tapOn: "^0$"
+- tapOn: "^0$"
+- tapOn: "^0$"
+- tapOn: "Adicionar.*"
+- assertVisible: ".*10,00.*"
+
+# Off-catalog item: R$ 5,00 on the quick keypad
+- tapOn: "Avulso"
+- assertVisible: "Valor Avulso"
+- tapOn: "^5$"
+- tapOn: "^0$"
+- tapOn: "^0$"
+- tapOn: "Somar na conta.*"
+- assertVisible: ".*15,00.*"
+
+- tapOn: ".*Cobrar.*"
+- assertVisible: ".*15,00.*"
+- tapOn: "Fechar"

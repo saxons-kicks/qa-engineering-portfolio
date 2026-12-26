@@ -1,0 +1,42 @@
+appId: br.com.whiteops.hortifruticaixa
+name: "02 — create a product, check its margin, hide and publish it again"
+tags:
+  - core
+---
+- runFlow: ../subflows/prepare-demo-product.yaml
+
+- tapOn: "Preços"
+- scrollUntilVisible:
+    element:
+      text: ".*Teste Kg.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "10,00"
+- assertVisible: "R\\$ 2,00"
+
+# Hide it from the register: the row states "Oculto" and the toggle reads
+# "Oculto" (exact match; the subtitle "Oculto da tela de vendas" is longer).
+- tapOn: "No caixa"
+- assertVisible: "Oculto"
+
+# The register grid must not offer a hidden product. The assertion is weak
+# when the card would be below the fold; the web suite covers the filter with
+# a typed query.
+- tapOn: "Caixa"
+- assertNotVisible: ".*Teste Kg.*"
+
+# Publish it again and prove it is back on the sales grid.
+- tapOn: "Preços"
+- scrollUntilVisible:
+    element:
+      text: ".*Teste Kg.*"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Oculto"
+- assertVisible: "No caixa"
+- tapOn: "Caixa"
+- scrollUntilVisible:
+    element:
+      text: ".*Teste Kg.*"
+    direction: DOWN
+    timeout: 20000

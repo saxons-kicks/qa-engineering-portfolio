@@ -1,0 +1,27 @@
+appId: br.com.whiteops.hortifruticaixa
+name: "07 — the 7-day trial is visible and an altered key is rejected"
+tags:
+  - core
+---
+- launchApp:
+    clearState: true
+
+# The trial banner is a single button ("... • Ativar"); tapping it opens the
+# activation modal.
+- assertVisible: ".*7 dias restantes.*"
+- tapOn: ".*7 dias restantes.*"
+- assertVisible: "Assinatura do Aplicativo"
+
+# A well-formed three-part token with a tampered signature must be rejected by
+# signature verification, not by the shallow "Código inválido" parser branch.
+# The textarea itself has no a11y node; its label does, and a label tap moves
+# focus into the field. (TAB would land on the search box behind the modal.)
+- tapOn: "Cole aqui a chave.*"
+- inputText: "WO1.eyJ2IjoxLCJzdWIiOiJkZW1vIiwiZXhwIjoiMjA5OS0xMi0zMSJ9.AAAA"
+- tapOn: "Ativar assinatura"
+- assertVisible: "Chave não reconhecida ou alterada.*"
+
+# The trial must survive a rejected activation: close the modal and the banner
+# is still there.
+- tapOn: "Fechar"
+- assertVisible: ".*7 dias restantes.*"

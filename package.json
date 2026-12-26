@@ -43,8 +43,12 @@
     "test:e2e:ui": "npm run test:e2e:ui -w @qa-portfolio/case-01-kerygma",
     "case01:build-app": "node scripts/build-kerygma.mjs",
     "case01:prepare": "npm run case01:build-app && npm run test:e2e",
+    "test:web:case03": "npm run test:web -w @qa-portfolio/case-03-hortifruti-mobile",
+    "test:device:case03": "node scripts/run-maestro.mjs",
+    "test:appium:case03": "npm run test:appium -w @qa-portfolio/case-03-hortifruti-mobile",
     "verify:no-waitfor": "node scripts/verify-no-wait-for-timeout.mjs",
-    "verify": "npm run lint && npm run typecheck && npm run test:unit && npm run verify:no-waitfor"
+    "verify:case03": "node scripts/verify-case03-syntax.mjs",
+    "verify": "npm run lint && npm run typecheck && npm run test:unit && npm run verify:no-waitfor && npm run verify:case03"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

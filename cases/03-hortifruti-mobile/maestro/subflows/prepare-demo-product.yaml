@@ -1,0 +1,53 @@
+# Creates one synthetic weighed product so every flow owns its data.
+# Nothing from the real shop catalog is referenced here.
+#
+# WebView <input> nodes surface as text-less EditText nodes in the Android
+# accessibility tree, so they cannot be reached by name. Focus is moved with
+# TAB, whose order on this screen is: search box, the five category chips, the
+# form's name field, category select, unit select, cost, price. The search box
+# is deliberately part of the count — it is the first tab stop.
+appId: br.com.whiteops.hortifruticaixa
+name: prepare a demo product
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Caixa"
+- tapOn: "Preços"
+- tapOn: "Novo"
+- assertVisible: "Cadastrar produto novo"
+
+- pressKey: TAB # 1 search box
+- pressKey: TAB # 2 Todos
+- pressKey: TAB # 3 Frutas
+- pressKey: TAB # 4 Legumes
+- pressKey: TAB # 5 Verduras
+- pressKey: TAB # 6 Outros
+- pressKey: TAB # 7 name
+- inputText: "Teste Kg"
+- pressKey: TAB # category (default stays)
+- pressKey: TAB # unit (default stays kg)
+- pressKey: TAB # cost
+- inputText: "8,00"
+- pressKey: TAB # price
+- inputText: "10,00"
+
+# The keyboard shrinks the viewport; scroll the submit button into view instead
+# of pressing BACK, which would leave the form.
+- scrollUntilVisible:
+    element:
+      text: "Salvar produto"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Salvar produto"
+
+# the form closes; re-entering the tab resets the list scroll and the row
+# below proves persistence
+- assertNotVisible: "Cadastrar produto novo"
+- tapOn: "Caixa"
+- tapOn: "Preços"
+- scrollUntilVisible:
+    element:
+      text: ".*Teste Kg.*"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Caixa"

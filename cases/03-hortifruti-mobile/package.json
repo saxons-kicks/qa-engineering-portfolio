@@ -1,0 +1,22 @@
+{
+  "name": "@qa-portfolio/case-03-hortifruti-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Case 03 — Capacitor Android cash-register: Maestro device flows, Appium technical proofs and a 360x800 Playwright web layer.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:web": "playwright test --project=mobile-web-360",
+    "test:web:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "test:device": "node ../../scripts/run-maestro.mjs",
+    "test:appium": "node appium/run.mjs"
+  },
+  "dependencies": {
+    "@qa-portfolio/test-kit": "*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

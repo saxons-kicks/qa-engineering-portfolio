@@ -19,7 +19,7 @@ realmente encontrou — não apenas o caminho feliz.
 | --- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
 | 01  | [Kerygma — PWA offline-first](docs/CASE_01_KERYGMA.md) | Playwright + TypeScript, POM, seed determinístico de IndexedDB, modo offline com service worker real, gate de acessibilidade com axe, validação de artefatos binários (PPTX/PDF/ZIP), emulação mobile em Chromium e WebKit | Entregue  |
 | 02  | API REST + testes de contrato                          | Contratos de schema, caminhos negativos, fronteiras de autenticação, verificações provider/consumer                                                                                                                        | Planejado |
-| 03  | Automação mobile                                       | Matriz de dispositivos, gestos, condições de rede — decisão Maestro vs Appium registrada em ADR                                                                                                                            | Planejado |
+| 03  | [Hortifruti — caixa mobile](docs/CASE_03_HORTIFRUTI.md) | Jornadas Maestro em YAML no shell Capacitor real + provas nativas Appium: contextos WebView/nativo, layout medido com barras do sistema, trava de scroll, PDF do recibo; gate axe na viewport de celular | Entregue  |
 | 04  | Performance e confiabilidade                           | Perfil de carga em k6, thresholds de SLO, tendência no CI                                                                                                                                                                  | Planejado |
 | 05  | Avaliação de features de IA/LLM                        | Harness de eval determinístico, rubricas, orçamento de regressão                                                                                                                                                           | Planejado |
 
@@ -48,6 +48,31 @@ O relato completo está em [docs/BUG_HUNTING_LOG.md](docs/BUG_HUNTING_LOG.md).
 | Busca de versículo não faz nada enquanto o dataset BLIVRE (4 MB) carrega                                                                | Usuário clica em "Buscar Bíblia" e não recebe retorno   | Reproduzido de forma determinística na suíte; política de retry documentada e correção proposta |
 | Importar um único sermão abre o editor em vez de voltar à biblioteca                                                                    | Nossas primeiras asserções estavam erradas, não o app   | Intenção do teste corrigida para validar o editor e depois a persistência na biblioteca         |
 
+## Case 03 em resumo
+
+- 7 arquivos de spec, **29 testes passando** na viewport 360×800 contra o build
+  de produção de um caixa (Capacitor + React).
+- 7 fluxos Maestro em emulador Android (API 37): smoke, catálogo, pesagem,
+  valor direto + item avulso, checkout em dinheiro/Pix, guardrails e licença.
+- 2 provas Appium que o navegador não entrega: troca `NATIVE_APP` ↔
+  `WEBVIEW_*`, limites nativos do WebView comparados a `wm size` (o shell fica
+  entre as barras de 24 dp; `env(safe-area-inset-*)` é 0), `scrollBy`
+  programático que não move a página sob a folha de pagamento, e o PDF do
+  recibo lido do cache do app (`%PDF-`, 5552 bytes).
+- Dinheiro é verificado ponta a ponta: 0,500 kg × R$ 10,00 = R$ 5,00; R$ 10,00
+  direto + R$ 5,00 avulso = R$ 15,00; R$ 20,00 em dinheiro → R$ 15,00 de troco.
+- Os fluxos de dispositivo começam do estado limpo, criam o produto fictício
+  que precisam e usam `scrollUntilVisible` + a ordem de foco por TAB, sem
+  coordenadas e sem sleeps.
+
+### O que o Case 03 encontrou
+
+| Achado                                                                 | Impacto                                             | Resolução                                                          |
+| ---------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------ |
+| Formulário de novo produto sem nomes programáticos (só placeholders)   | Leitor de tela não distinguia os 5 campos            | Pares `label`/`htmlFor` + locators por label; novo gate de axe       |
+| Shell usa `env(safe-area-inset-*)`, mas não é edge-to-edge na API 37   | Insets valem 0; risco latente em edge-to-edge real  | Appium valida limites medidos do WebView, não uma promessa full-bleed |
+| 4 defeitos de contraste/rótulo no caixa e no resumo do dia             | Caixa inutilizável para usuários de baixa visão     | Corrigidos no app; gate axe em todo build                           |
+
 ## Matriz de habilidades
 
 Mapeada a partir dos requisitos vistos em vagas de QA/SDET de 2026
@@ -56,13 +81,13 @@ Mapeada a partir dos requisitos vistos em vagas de QA/SDET de 2026
 | Habilidade                              | Evidência no portfólio                                                                         |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Playwright + TypeScript                 | Case 01: page objects, fixtures customizadas, matriz paralela, trace/screenshot/vídeo em falha |
-| Testes de acessibilidade                | Case 01: gate axe + correções enviadas ao produto                                              |
+| Testes de acessibilidade                | Case 01 + Case 03: gates axe e correções no produto (contraste, rótulos, nomes)                |
 | Testes offline/PWA                      | Case 01: service worker real, reload e busca com zero rede                                     |
 | APIs e contratos                        | Case 02 (planejado)                                                                            |
 | Gates de qualidade em CI/CD             | GitHub Actions: lint, typecheck, unit, E2E e publicação do relatório HTML no Pages             |
 | Validação de binários/documentos        | Case 01: leitura de ZIP do PPTX, assinatura de PDF, notas do apresentador e PNGs embutidos     |
 | Performance                             | Case 04 (planejado, k6)                                                                        |
-| Automação mobile                        | Case 03 (planejado, ADR Maestro/Appium)                                                        |
+| Automação mobile                        | Case 03: jornadas Maestro + provas nativas Appium (UiAutomator2) em APK Capacitor               |
 | Testes assistidos por IA / evals de LLM | Case 05 (planejado)                                                                            |
 | Reporte e triagem de bugs               | `docs/BUG_HUNTING_LOG.md`, cenários reproduzíveis e evidência antes/depois                     |
 
@@ -74,8 +99,13 @@ cases/01-kerygma-pwa-e2e/   Suíte Playwright do PWA Kerygma
   src/fixtures/             Fixtures determinísticas (seed do IndexedDB)
   src/support/              Inspetores de binários e builders de PPTX
   tests/                    Seis specs, com tags @core/@offline/@a11y/@artifacts
+cases/03-hortifruti-mobile/ Playwright (viewport de celular) + Maestro + Appium do caixa
+  src/                      Page object e fixtures do store local
+  tests/                    Sete specs (dinheiro, catálogo, checkout, a11y, licença)
+  maestro/                  Sete jornadas em YAML e subfluxos compartilhados
+  appium/                   Runner e specs de provas nativas
 packages/test-kit/          Helpers compartilhados com testes unitários
-docs/                       Estratégia, relatório do case, log de bugs, ADRs
+docs/                       Estratégia, relatórios dos cases, log de bugs, ADRs
 site/                       Landing page publicada no GitHub Pages
 ```
 
@@ -104,19 +134,44 @@ KERYGMA_APP_DIR=/caminho/absoluto/para/kerygma npm run test:e2e
 Os relatórios ficam em `cases/01-kerygma-pwa-e2e/playwright-report/`.
 Use `KERYGMA_PORT` se a porta padrão estiver ocupada.
 
+### Case 03 — caixa
+
+A camada web roda do mesmo jeito (o app é privado, então precisa de um checkout
+local):
+
+```bash
+CAIXA_APP_DIR=/caminho/absoluto/para/hortifruti-caixa npm run test:web:case03
+```
+
+As camadas de dispositivo precisam de um emulador com o APK de debug instalado:
+
+```bash
+npm run test:device:case03   # Maestro: 7 jornadas
+npm run test:appium:case03   # Appium: 2 provas nativas
+```
+
+Ambas saem com código 2 (nunca um falso verde) quando faltam emulador, APK ou
+Appium. Detalhes e evidências: [relatório do Case 03](docs/CASE_03_HORTIFRUTI.md).
+
 ## CI
 
 `.github/workflows/ci.yml` roda em todo push e pull request:
 
 1. análise estática e testes unitários (`npm run verify`);
-2. matriz Playwright completa contra o build de produção do app;
-3. upload do relatório HTML, resumo JSON, JUnit XML, traces e vídeos;
-4. na `main`, publicação do relatório no GitHub Pages.
+2. matriz Playwright completa do Kerygma contra o build de produção do app;
+3. a suíte web do Case 03 quando a variável `CAIXA_REPO` do repositório estiver
+   definida (o job é pulado sem erro caso contrário, para forks continuarem verdes);
+4. upload dos relatórios HTML, resumos JSON, JUnit XML, traces e vídeos;
+5. na `main`, publicação dos relatórios no GitHub Pages.
+
+As camadas Maestro e Appium são locais: exigem emulador ligado e o APK de debug,
+então a CI não finge executá-las.
 
 ## Documentação
 
 - [Estratégia de testes](docs/TEST_STRATEGY.md)
 - [Relatório do Case 01](docs/CASE_01_KERYGMA.md)
+- [Relatório do Case 03](docs/CASE_03_HORTIFRUTI.md)
 - [Log de caça a bugs](docs/BUG_HUNTING_LOG.md)
 - Decisões de arquitetura: [workspaces/test-kit](docs/adr/0001-npm-workspaces-and-test-kit.md),
   [build de produção](docs/adr/0002-playwright-production-build.md),
